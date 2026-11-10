@@ -1,0 +1,5 @@
+0 Bluegill
+1 Yellow Perch
+2 Black Crappie
+3 Largemouth Bass
+4 Channel Catfish

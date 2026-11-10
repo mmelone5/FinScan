@@ -1,13 +1,77 @@
 <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Main Page</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
 <body>
     <h1>Main Page</h1>
      <!-- sign out -->
     <a href="{{ url_for('login') }}">
     <button type="button">Sign Out</button>
 </a>
+
  <!-- go to log -->
 <a href="{{ url_for('fish_log') }}">
     <button type="button">Fish Log</button>
 </a>
+
+<!-- fish upload -->
+<section aria-labelledby="attachmentheading">
+    <h2 id="attachmentheading">Identify Fish</h2>
+    <form action="{{ url_for('main') }}" method="post" enctype="multipart/form-data">
+        <label for="image-file">Attach file</label>
+        <input type="file" id="image-file" name="image" accept="image/*" required>
+        <noscript><button type="submit">Upload and identify</button></noscript>
+    </form>
+
+    <!-- error handler -->
+    {% if error %}
+    <p role="alert">{{ error }}</p>
+    {% endif %}
+
+    {% if preview %}
+    <img id="image-preview" src="data:image/png;base64,{{ preview }}"
+         width="250" height="250" alt="Uploaded image">
+    {% endif %}
+
+    <!-- fish label and information -->
+    {% if prediction %}
+    <p><strong>Prediction:</strong> {{ prediction.label }}</p>
+    <p><strong>Confidence:</strong> {{ "%.2f"|format(prediction.confidence) }}%</p>
+    {% if species %}
+    <section>
+        <h2>Fish Information</h2>
+        <p><strong>Species ID:</strong> {{ species.species_id }}</p>
+        <p><strong>Scientific name:</strong> <em>{{ species.scientific_name }}</em></p>
+        <p>{{ species.description }}</p>
+    </section>
+    <section>
+        <h2>Native/Conservation Status</h2>
+        <div class="status-box">
+            <p><strong>Native status:</strong> {{ species.native_status }}</p>
+            <p><strong>Conservation status:</strong> {{ species.conservation_status }}</p>
+        </div>
+    </section>
+    <section>
+        <h2>Fishing Tips</h2>
+        <p>{{ species.fishing_tips }}</p>
+    </section>
+    {% endif %}
+    {% endif %}
+</section>
+
+<!-- sends image to flask -->
+<script>
+    document.getElementById('image-file').addEventListener('change', function () {
+        if (this.files.length > 0) {
+            this.form.requestSubmit();
+        }
+    });
+</script>
+
 </body>
 </html>
