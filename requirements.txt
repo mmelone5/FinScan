@@ -1,4 +1,5 @@
 Flask
+mysql-connector-python
 Pillow
 tensorflow==2.15.1
 numpy>=1.23.5,<2

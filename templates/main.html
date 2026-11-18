@@ -10,9 +10,10 @@
 <body>
     <h1>Main Page</h1>
      <!-- sign out -->
-    <a href="{{ url_for('login') }}">
-    <button type="button">Sign Out</button>
-</a>
+    <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+        <button type="submit">Sign Out</button>
+    </form>
 
  <!-- go to log -->
 <a href="{{ url_for('fish_log') }}">

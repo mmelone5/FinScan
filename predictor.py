@@ -8,7 +8,7 @@ from PIL import Image, ImageOps
 @lru_cache(maxsize=1)
 def load_classifier():
     # Import and load on the first upload, keep loaded for more preditions
-    print("Importing TensorFlow...", flush=True)
+    print(" Importing TensorFlow...", flush=True)
     from tensorflow.keras.models import load_model
 
     model_dir = Path(__file__).resolve().parent / "model"
