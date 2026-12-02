@@ -35,7 +35,7 @@ def find_user(email):
         )
         return cursor.fetchone()
 
-
+# takes fish name and details from fish_data.py
 def resolve_species_id(cursor, species_label, species):
     cursor.execute(
         "INSERT INTO species "
@@ -54,7 +54,7 @@ def resolve_species_id(cursor, species_label, species):
     cursor.execute("SELECT species_id FROM species WHERE common_name = %s FOR UPDATE", (species_label,))
     return cursor.fetchone()[0]
 
-
+# save catch
 def create_fish_log(user_id, species_label, confidence, photo):
     species = FISH_SPECIES.get(species_label, {})
     with connect() as connection, connection.cursor() as cursor:
@@ -89,7 +89,7 @@ def create_fish_log(user_id, species_label, confidence, photo):
         )
         connection.commit()
 
-
+# fetch inidivudal user's logs
 def list_fish_logs(user_id):
     with connect() as connection, connection.cursor(dictionary=True) as cursor:
         cursor.execute(
@@ -102,7 +102,7 @@ def list_fish_logs(user_id):
         )
         return cursor.fetchall()
 
-
+#load photos for each individual log
 def find_fish_log_photo(user_id, log_id):
     with connect() as connection, connection.cursor() as cursor:
         cursor.execute(

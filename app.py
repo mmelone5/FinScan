@@ -106,7 +106,7 @@ def main():
                     # crop image
                     image = ImageOps.exif_transpose(image)
                     cropped = ImageOps.fit(
-                        image.convert("RGB"), (250, 250),
+                        image.convert("RGB"), (500, 500),
                         method=Image.Resampling.LANCZOS,
                     )
                     output = BytesIO()
@@ -140,6 +140,7 @@ def main():
 
 @app.route("/log")
 def fish_log():
+#more error handlers
     try:
         catches = database.list_fish_logs(session["user_id"])
     except Error:

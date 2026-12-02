@@ -3,26 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Main Page</title>
+    <title>Fish Identifier</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;700&amp;display=swap">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
-<body>
-    <h1>Main Page</h1>
+<body class="identifier-page">
      <!-- sign out -->
-    <form method="post" action="{{ url_for('logout') }}">
+    <form class="page-sign-out" method="post" action="{{ url_for('logout') }}">
         <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
         <button type="submit">Sign Out</button>
     </form>
 
- <!-- go to log -->
-<a href="{{ url_for('fish_log') }}">
-    <button type="button">Fish Log</button>
-</a>
-
-<!-- fish upload -->
-<section aria-labelledby="attachmentheading">
-    <h2 id="attachmentheading">Identify Fish</h2>
+<main class="identifier-content">
+    <h1>Fish Identifier</h1>
+    <div id="fish-preview" class="identifier-preview">
+        {% if preview %}
+        <img src="data:image/png;base64,{{ preview }}" width="500" height="500" alt="Uploaded fish">
+        {% endif %}
+    </div>
     <form id="fish-upload" action="{{ url_for('main') }}" method="post" enctype="multipart/form-data">
         <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
         <input type="file" id="image-file" name="image" accept="image/*"
@@ -41,19 +40,14 @@
     <p role="alert">{{ error }}</p>
     {% endif %}
 
-    {% if preview %}
-    <img id="image-preview" src="data:image/png;base64,{{ preview }}"
-         width="250" height="250" alt="Uploaded image">
-    {% endif %}
-
     <!-- fish label and information -->
     {% if prediction %}
+    <div class="identifier-details">
     <p><strong>Prediction:</strong> {{ prediction.label }}</p>
     <p><strong>Confidence:</strong> {{ "%.2f"|format(prediction.confidence) }}%</p>
     {% if species %}
     <section>
         <h2>Fish Information</h2>
-        <p><strong>Species ID:</strong> {{ species.species_id }}</p>
         <p><strong>Scientific name:</strong> <em>{{ species.scientific_name }}</em></p>
         <p>{{ species.description }}</p>
     </section>
@@ -69,14 +63,17 @@
         <p>{{ species.fishing_tips }}</p>
     </section>
     {% endif %}
+    </div>
     {% endif %}
     </div>
-</section>
-
+    <a class="identifier-log-link" href="{{ url_for('fish_log') }}">Fish Log</a>
+</main>
+<!-- fetch resources -->
 <script>
     const uploadForm = document.getElementById('fish-upload');
     const imageFile = document.getElementById('image-file');
     const identifyButton = document.getElementById('identify-fish');
+    const preview = document.getElementById('fish-preview');
     const result = document.getElementById('fish-result');
 
     imageFile.hidden = true;
@@ -85,27 +82,33 @@
     imageFile.addEventListener('change', () => {
         if (imageFile.files.length) uploadForm.requestSubmit();
     });
-
+//send upload to Flask and run TF model
     uploadForm.addEventListener('submit', async (event) => {
         event.preventDefault();
         identifyButton.disabled = true;
+        preview.replaceChildren();
         result.textContent = 'Identifying fish…';
         try {
             const response = await fetch(uploadForm.action, {
                 method: 'POST',
                 body: new FormData(uploadForm),
             });
+//follow redirect
             if (response.redirected) {
                 window.location.assign(response.url);
                 return;
             }
+//display results
             const page = new DOMParser().parseFromString(await response.text(), 'text/html');
             const uploadedResult = page.getElementById('fish-result');
             if (uploadedResult) {
+                const uploadedPreview = page.getElementById('fish-preview');
+                preview.replaceChildren(...uploadedPreview.childNodes);
                 result.replaceChildren(...uploadedResult.childNodes);
             } else {
                 result.textContent = 'could not log fish';
             }
+//error handler if log fails
         } catch {
             result.textContent = 'could not log fish';
         } finally {

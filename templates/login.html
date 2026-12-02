@@ -2,29 +2,33 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FinScan</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;700&amp;display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body>
+<body class="login-page">
+    <main>
     <h1>FinScan</h1>
+    <h3>Saving the environment, one fish at a time</h3>
     {% if error %}
     <p role="alert">{{ error }}</p>
     {% endif %}
 
-    <h2>Sign In</h2>
     <form method="post">
         <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
         <label>Email <input name="email" type="email" autocomplete="username" maxlength="100" required></label>
         <label>Password <input name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
-        <button name="action" value="login">Sign In</button>
+        <button name="action" value="login">Log In</button>
     </form>
 
-    <h2>Create Account</h2>
     <form method="post">
         <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
         <label>Username <input name="username" autocomplete="nickname" maxlength="50" required></label>
         <label>Email <input name="email" type="email" autocomplete="username" maxlength="100" required></label>
         <label>Password <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
-        <button name="action" value="register">Create Account</button>
+        <button name="action" value="register">Register</button>
     </form>
+    </main>
 </body>
 </html>

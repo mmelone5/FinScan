@@ -1,12 +1,191 @@
-#image-preview {
-    display: block;
-    width: 250px;
-    max-width: 100%;
-    height: auto;
-    border: 1px solid #ccc;
-}
-
 .status-box {
     border: 1px solid #ccc;
     padding: 0 12px;
+}
+
+/*colors, font, spacing, and center align*/
+.login-page,
+.identifier-page,
+.log-page {
+    margin: 0;
+    padding: 2rem 1rem;
+    background: #000f14;
+    color: #00d9c3;
+    font-family: Cabin, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    text-align: center;
+}
+
+/*leave room above the title for the sign out button*/
+.identifier-page,
+.log-page {
+    padding-top: 4.5rem;
+}
+
+/*centers uploaded image and limits it to 500px*/
+.identifier-content,
+.log-content {
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+/*adds space below page title*/
+.identifier-content h1,
+.log-content h1 {
+    margin: 0 0 1rem;
+}
+
+/*creates the preview box*/
+.identifier-preview {
+    box-sizing: border-box;
+    aspect-ratio: 1;
+    width: 100%;
+    overflow: hidden;
+    border: 10px solid currentColor;
+    border-radius: 1rem;
+}
+
+/*fills preview box with the uploaded photo and crops it*/
+.identifier-preview img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/*gives buttons and navigation links a shared style and touch target*/
+.identifier-page button,
+.identifier-log-link,
+.log-page button,
+.log-back-link {
+    box-sizing: border-box;
+    display: inline-grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 0.55rem 1rem;
+    border: 0;
+    border-radius: 0.35rem;
+    background: #0093b8;
+    color: #000f14;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/*keeps Identify Fish hidden until JS enables it*/
+.identifier-page button[hidden] {
+    display: none;
+}
+
+/*shows the upload button as busy while loading*/
+.identifier-page button:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+/*places sign-out button in upper right corner*/
+.page-sign-out {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+}
+
+/*adds space between preview and upload button.*/
+#fish-upload {
+    margin-top: 1rem;
+}
+
+/*left aligns the prediction and fish info*/
+.identifier-details {
+    text-align: left;
+}
+
+/*conservation status box*/
+.identifier-details .status-box {
+    border-color: #0093b8;
+    border-radius: 0.35rem;
+}
+
+/*fish log button*/
+.identifier-log-link {
+    width: 100%;
+    min-height: 54px;
+    margin-top: 1.5rem;
+    font-size: 1.125rem;
+    text-decoration: none;
+}
+
+.log-back-link {
+    text-decoration: none;
+}
+
+/*spacing to each log entry and left aligns log contents*/
+.log-content article {
+    padding: 1rem 0;
+    text-align: left;
+}
+
+/*divider between log entries */
+.log-content article + article {
+    border-top: 8px solid #0093b8;
+}
+
+/*rounds photos and keeps them within width*/
+.log-content article img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: 1rem;
+}
+
+/*Makes FinScan heading bold*/
+.login-page h1 {
+    margin: 0;
+    font-weight: 700;
+}
+
+/*tagline under heading*/
+.login-page h3 {
+    margin: 0.75rem 0 0;
+    font-size: 1rem;
+}
+
+/*login and registration controls */
+.login-page form {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 20rem;
+    margin: 1.5rem auto 0;
+}
+
+/*stacks each field above its iput and colors blue*/
+.login-page label {
+    display: grid;
+    gap: 0.35rem;
+    color: #0093b8;
+}
+
+/*consistent sizing, borders, and font*/
+.login-page input:not([type="hidden"]),
+.login-page button {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid #0093b8;
+    border-radius: 0.35rem;
+    font: inherit;
+}
+
+/*matches color scheme*/
+.login-page input:not([type="hidden"]) {
+    background: #000f14;
+    color: #00d9c3;
+}
+
+/*styles login and register buttons*/
+.login-page button {
+    background: #0093b8;
+    color: #000f14;
+    font-weight: 700;
+    cursor: pointer;
 }
