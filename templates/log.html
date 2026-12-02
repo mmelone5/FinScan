@@ -1,4 +1,11 @@
 <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fish Log</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
 <body>
     <h1>Fish Log</h1>
     <!-- sign out -->
@@ -6,9 +13,29 @@
         <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
         <button type="submit">Sign Out</button>
     </form>
- <!-- go back -->
-<a href="{{ url_for('main') }}">
-    <button type="button">Back to Main</button>
-</a>
+    <a href="{{ url_for('main') }}">Back to Main</a>
+    {% if error %}
+    <p role="alert">{{ error }}</p>
+    {% else %}
+    {% for catch in catches %}
+    <article>
+        <h2>{{ catch.species_label or "Species unavailable" }}</h2>
+        {% if catch.has_photo %}
+        <img src="{{ url_for('fish_log_photo', log_id=catch.log_id) }}"
+             width="250" loading="lazy" alt="Photo of {{ catch.species_label }}">
+        {% endif %}
+        {% if catch.confidence is not none %}
+        <p>Confidence {{ "%.2f"|format(catch.confidence) }}%</p>
+        {% endif %}
+        {% if catch.identified_at %}
+        {% set timestamp = catch.identified_at %}
+        <p>Identified: {{ timestamp.strftime("%B") }} {{ timestamp.day }}, {{ timestamp.year }} at {{ (timestamp.hour % 12) or 12 }}{{ timestamp.strftime(":%M:%S %p") }}</p>
+        {% endif %}
+    </article>
+    {% else %}
+    <p>You haven’t logged any catches yet.</p>
+    {% endfor %}
+    {% endif %}
 </body>
+</html>
 </html>

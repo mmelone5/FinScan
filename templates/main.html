@@ -23,11 +23,18 @@
 <!-- fish upload -->
 <section aria-labelledby="attachmentheading">
     <h2 id="attachmentheading">Identify Fish</h2>
-    <form action="{{ url_for('main') }}" method="post" enctype="multipart/form-data">
-        <label for="image-file">Attach file</label>
-        <input type="file" id="image-file" name="image" accept="image/*" required>
-        <noscript><button type="submit">Upload and identify</button></noscript>
+    <form id="fish-upload" action="{{ url_for('main') }}" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+        <input type="file" id="image-file" name="image" accept="image/*"
+               aria-label="Fish photo" required>
+        <button type="button" id="identify-fish" hidden>Identify Fish</button>
+        <noscript><button type="submit">Identify Fish</button></noscript>
     </form>
+
+    <div id="fish-result" aria-live="polite">
+    {% if upload_attempted %}
+    <p>{{ "fish successfully logged!" if logged else "could not log fish" }}</p>
+    {% endif %}
 
     <!-- error handler -->
     {% if error %}
@@ -63,13 +70,47 @@
     </section>
     {% endif %}
     {% endif %}
+    </div>
 </section>
 
-<!-- sends image to flask -->
 <script>
-    document.getElementById('image-file').addEventListener('change', function () {
-        if (this.files.length > 0) {
-            this.form.requestSubmit();
+    const uploadForm = document.getElementById('fish-upload');
+    const imageFile = document.getElementById('image-file');
+    const identifyButton = document.getElementById('identify-fish');
+    const result = document.getElementById('fish-result');
+
+    imageFile.hidden = true;
+    identifyButton.hidden = false;
+    identifyButton.addEventListener('click', () => imageFile.click());
+    imageFile.addEventListener('change', () => {
+        if (imageFile.files.length) uploadForm.requestSubmit();
+    });
+
+    uploadForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        identifyButton.disabled = true;
+        result.textContent = 'Identifying fish…';
+        try {
+            const response = await fetch(uploadForm.action, {
+                method: 'POST',
+                body: new FormData(uploadForm),
+            });
+            if (response.redirected) {
+                window.location.assign(response.url);
+                return;
+            }
+            const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const uploadedResult = page.getElementById('fish-result');
+            if (uploadedResult) {
+                result.replaceChildren(...uploadedResult.childNodes);
+            } else {
+                result.textContent = 'could not log fish';
+            }
+        } catch {
+            result.textContent = 'could not log fish';
+        } finally {
+            uploadForm.reset();
+            identifyButton.disabled = false;
         }
     });
 </script>

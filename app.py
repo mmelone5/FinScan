@@ -3,7 +3,7 @@ from io import BytesIO
 import os
 from secrets import compare_digest, token_hex
 
-from flask import Flask, abort, redirect, render_template, request, session, url_for
+from flask import Flask, Response, abort, redirect, render_template, request, session, url_for
 from mysql.connector import Error, IntegrityError, errorcode
 from PIL import Image, ImageOps, UnidentifiedImageError
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -20,13 +20,21 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 @app.before_request
 def protect_pages():
     # if user isn't logged in and they try to go to any page, redirect them to login"
-    if request.endpoint in {"main", "fish_log", "logout"} and "user_id" not in session:
+    if request.endpoint in {"main", "fish_log", "fish_log_photo", "logout"} and "user_id" not in session:
         return redirect(url_for("login"))
-    if request.method == "POST" and request.endpoint in {"login", "logout"}:
+    if request.method == "POST" and request.endpoint in {"login", "main", "logout"}:
         token = session.get("csrf_token")
         submitted = request.form.get("csrf_token", "").encode("utf-8")
         if not token or not compare_digest(token.encode("ascii"), submitted):
             abort(400)
+
+
+@app.after_request
+def protect_private_responses(response):
+    if request.endpoint in {"main", "fish_log", "fish_log_photo"}:
+        response.cache_control.private = True
+        response.cache_control.no_store = True
+    return response
 
 
 # define pages
@@ -86,6 +94,8 @@ def main():
     preview = None
     error = None
     prediction = None
+    logged = False
+    status = 200
     if request.method == "POST":
         uploaded = request.files.get("image")
         if not uploaded or not uploaded.filename:
@@ -108,17 +118,46 @@ def main():
                     except Exception:
                         app.logger.exception("Fish prediction failed")
                         error = "Image uploaded but prediction failed"
+                    if prediction:
+                        photo = BytesIO()
+                        image.convert("RGB").save(photo, format="JPEG", quality=95)
+                        database.create_fish_log(
+                            session["user_id"], prediction["label"], prediction["confidence"],
+                            photo.getvalue(),
+                        )
+                        logged = True
             except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
                 error = "Unable to open that image. Try a JPEG, PNG, or GIF file"
+            except Error:
+                app.logger.exception("Fish log save failed")
+                status = 503
     species = FISH_SPECIES.get(prediction["label"]) if prediction else None
     return render_template(
         "main.html", preview=preview, error=error,
         prediction=prediction, species=species,
-    )
+        upload_attempted=request.method == "POST", logged=logged,
+    ), status
 
 @app.route("/log")
 def fish_log():
-    return render_template("log.html")
+    try:
+        catches = database.list_fish_logs(session["user_id"])
+    except Error:
+        app.logger.exception("Fish log lookup failed")
+        return render_template("log.html", error="Could not load your catches."), 503
+    return render_template("log.html", catches=catches)
+
+
+@app.get("/log/<int:log_id>/photo")
+def fish_log_photo(log_id):
+    try:
+        photo = database.find_fish_log_photo(session["user_id"], log_id)
+    except Error:
+        app.logger.exception("Fish log photo lookup failed")
+        abort(503)
+    if photo is None:
+        abort(404)
+    return Response(bytes(photo), mimetype="image/jpeg")
 
 if __name__ == "__main__":
     app.run(debug=True)

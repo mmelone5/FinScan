@@ -39,6 +39,7 @@ ENGINE = InnoDB;
 CREATE TABLE IF NOT EXISTS `mydb`.`fish_logs` (
   `log_id` INT NOT NULL AUTO_INCREMENT,
   `user_id` INT NOT NULL,
+  `species_id` INT NULL,
   `species_label` VARCHAR(100) NOT NULL,
   `image_path` VARCHAR(1000) NULL,
   `confidence` DECIMAL(5,2) NULL,
@@ -51,6 +52,49 @@ CREATE TABLE IF NOT EXISTS `mydb`.`fish_logs` (
     REFERENCES `mydb`.`users` (`user_id`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
+ENGINE = InnoDB;
+
+
+-- Upgrade older fish_logs tables while preserving existing rows.
+-- Existing catches without a species label keep a NULL value.
+SET @add_species_label = IF(
+  EXISTS (
+    SELECT 1
+    FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_SCHEMA = 'mydb'
+      AND TABLE_NAME = 'fish_logs'
+      AND COLUMN_NAME = 'species_label'
+  ),
+  'DO 0',
+  'ALTER TABLE `mydb`.`fish_logs` ADD COLUMN `species_label` VARCHAR(100) NULL'
+);
+PREPARE add_species_label FROM @add_species_label;
+EXECUTE add_species_label;
+DEALLOCATE PREPARE add_species_label;
+
+SET @add_species_id = IF(
+  EXISTS (
+    SELECT 1
+    FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_SCHEMA = 'mydb'
+      AND TABLE_NAME = 'fish_logs'
+      AND COLUMN_NAME = 'species_id'
+  ),
+  'DO 0',
+  'ALTER TABLE `mydb`.`fish_logs` ADD COLUMN `species_id` INT NULL'
+);
+PREPARE add_species_id FROM @add_species_id;
+EXECUTE add_species_id;
+DEALLOCATE PREPARE add_species_id;
+
+
+CREATE TABLE IF NOT EXISTS `mydb`.`fish_log_photos` (
+  `log_id` INT NOT NULL,
+  `photo` LONGBLOB NOT NULL,
+  PRIMARY KEY (`log_id`),
+  CONSTRAINT `fk_fish_log_photos_fish_logs`
+    FOREIGN KEY (`log_id`) REFERENCES `mydb`.`fish_logs` (`log_id`)
+    ON DELETE CASCADE)
 ENGINE = InnoDB;
 
 
